@@ -74,10 +74,13 @@
       "sharp": ">=0.35.5 <0.36",
       "fast-xml-parser": ">=5.10.1 <6",
       "browserslist": ">=4.28.7 <5",
-      "undici@8": ">=8.10.2 <9",
+      "undici@8": ">=8.12.2 <9",
       "source-map-js@1": ">=1.2.2 <2",
       "postcss-selector-parser@7": ">=7.1.6 <8",
-      "devalue@5": ">=5.9.3 <6"
+      "devalue@5": ">=5.9.3 <6",
+      "cross-spawn@7": ">=7.1.1 <8",
+      "ws@8": ">=8.23.0 <9",
+      "zod@4": ">=4.6.6 <5"
     }
   }
 }

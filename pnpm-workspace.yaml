@@ -16,24 +16,21 @@ packages:
 # version, no longer matches any installed version, or is withdrawn — and fails closed when
 # it cannot verify. Tests: scripts/audit-allowlist-expiry.test.mjs.
 auditConfig:
-  ignoreGhsas:
-    # GHSA-mh99-v99m-4gvg (brace-expansion DoS) was allowlisted here because no patched
-    # 1.x existed. One does now — 1.1.17 — so the entry's own expiry condition (#881) is
-    # met and it is gone rather than renewed. The `brace-expansion@1` override in the root
-    # package.json (`>=1.1.20 <2` since #1151; it was pinned to 1.1.18 before) clears BOTH
-    # that advisory and the newer GHSA-rgw5-rvv9-x895 (first patched 1.x: 1.1.18). Do not
-    # re-add either GHSA: an allowlist entry is for an advisory with no patched release
-    # inside the affected major, and both now have one.
-    # GHSA-qwww-vcr4-c8h2 (react-router RSC-mode CSRF) was allowlisted here while no 7.x
-    # backport existed. 7.18.2 is now the first patched 7.x and the lockfile resolves it, so
-    # the entry suppressed nothing; removed when the expiry check (#1152) flagged it (#882).
-    # braces stack-exhaustion DoS (high, <=3.0.3). NO patched release exists: the advisory's
-    # first_patched_version is null, npm latest is 3.0.3 (2024-05-21) and upstream
-    # micromatch/braces#70 has no fix (all checked 2026-10-03). Reached only through
-    # fast-glob → micromatch in dev/build tooling (astro-eslint-parser, purgecss), on
-    # repo-owned glob patterns; nothing in the published site or the API. Expiry: #1149.
-    - GHSA-vfj7-8cjw-p6xm
-    # GHSA-ch52-4w7c-c8xp (http-cache-semantics max-stale disclosure, high, <=4.2.0) was
-    # allowlisted here while no patched release existed (#1150). 4.3.0 is out and the
-    # lockfile resolves it (#1223), so the entry suppressed nothing and is gone. Do not
-    # re-add it.
+  # GHSA-mh99-v99m-4gvg (brace-expansion DoS) was allowlisted here because no patched
+  # 1.x existed. One does now — 1.1.17 — so the entry's own expiry condition (#881) is
+  # met and it is gone rather than renewed. The `brace-expansion@1` override in the root
+  # package.json (`>=1.1.20 <2` since #1151; it was pinned to 1.1.18 before) clears BOTH
+  # that advisory and the newer GHSA-rgw5-rvv9-x895 (first patched 1.x: 1.1.18). Do not
+  # re-add either GHSA: an allowlist entry is for an advisory with no patched release
+  # inside the affected major, and both now have one.
+  # GHSA-qwww-vcr4-c8h2 (react-router RSC-mode CSRF) was allowlisted here while no 7.x
+  # backport existed. 7.18.2 is now the first patched 7.x and the lockfile resolves it, so
+  # the entry suppressed nothing; removed when the expiry check (#1152) flagged it (#882).
+  # GHSA-vfj7-8cjw-p6xm (braces stack-exhaustion DoS, <=3.0.3) was allowlisted here while no
+  # patched release existed (#1149). The advisory was withdrawn on 2026-10-23, so the expiry
+  # check (#1152) flagged the entry as suppressing nothing; removed (#1329). Do not re-add it.
+  # GHSA-ch52-4w7c-c8xp (http-cache-semantics max-stale disclosure, high, <=4.2.0) was
+  # allowlisted here while no patched release existed (#1150). 4.3.0 is out and the
+  # lockfile resolves it (#1223), so the entry suppressed nothing and is gone. Do not
+  # re-add it.
+  ignoreGhsas: []

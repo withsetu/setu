@@ -23,13 +23,28 @@ export interface MarkdocAttr {
   ref?: 'collection'
 }
 
+/** zod 4 records a schema's kind as `_def.type` ('string', 'number', 'enum', …). Read
+ *  structurally rather than with `instanceof` for the dual-instance reason `isZodObject`
+ *  documents. */
+interface ZodDefLike {
+  type?: string
+  innerType?: ZodTypeAny
+  defaultValue?: unknown
+  entries?: Record<string, string | number>
+  shape?: Record<string, ZodTypeAny>
+  checks?: Array<{ _zod?: { def?: { check?: string; value?: unknown } } }>
+}
+
+const defOf = (schema: unknown): ZodDefLike | undefined =>
+  (schema as { _def?: ZodDefLike } | undefined)?._def
+
 const BASE: Record<string, MarkdocAttr['type']> = {
-  ZodString: 'String',
-  ZodNumber: 'Number',
-  ZodBoolean: 'Boolean',
+  string: 'String',
+  number: 'Number',
+  boolean: 'Boolean',
   // Markdoc supports Array-typed tag attributes natively ({% tag items=[…] %});
   // element validation stays with the block's zod contract at the content boundary.
-  ZodArray: 'Array'
+  array: 'Array'
 }
 
 /** Peel ZodOptional/ZodDefault, capturing a default value if one is present and whether
@@ -40,25 +55,20 @@ function unwrap(schema: ZodTypeAny): {
   default?: unknown
   required: boolean
 } {
-  let s = schema as {
-    _def?: {
-      typeName?: string
-      innerType?: ZodTypeAny
-      defaultValue?: () => unknown
-    }
-  }
+  let s: ZodTypeAny = schema
   let def: unknown
   let required = true
-  while (
-    s?._def?.typeName === 'ZodOptional' ||
-    s?._def?.typeName === 'ZodDefault'
+  for (
+    let d = defOf(s);
+    d?.type === 'optional' || d?.type === 'default';
+    d = defOf(s)
   ) {
-    if (s._def.typeName === 'ZodDefault' && s._def.defaultValue)
-      def = s._def.defaultValue()
+    // zod 4 stores the default as a value (a getter that returns a fresh copy), not a thunk.
+    if (d.type === 'default') def = d.defaultValue
     required = false
-    s = s._def.innerType as typeof s
+    s = d.innerType as ZodTypeAny
   }
-  return { inner: s as ZodTypeAny, default: def, required }
+  return { inner: s, default: def, required }
 }
 
 /** Map a block's zod `props` object to Markdoc attribute descriptors — the same zod
@@ -67,44 +77,35 @@ function unwrap(schema: ZodTypeAny): {
 export function markdocAttributesFor(
   props: ZodTypeAny
 ): Record<string, MarkdocAttr> {
-  const def = (
-    props as {
-      _def?: { typeName?: string; shape?: () => Record<string, ZodTypeAny> }
-    }
-  )._def
-  if (def?.typeName !== 'ZodObject' || !def.shape) {
+  const def = defOf(props)
+  if (def?.type !== 'object' || !def.shape) {
     throw new Error('markdocAttributesFor: props must be a z.object schema')
   }
-  const shape = def.shape()
   const out: Record<string, MarkdocAttr> = {}
-  for (const [name, field] of Object.entries(shape)) {
+  for (const [name, field] of Object.entries(def.shape)) {
     const { inner, default: dflt, required } = unwrap(field)
-    const tn =
-      (inner as { _def?: { typeName?: string; values?: string[] } })._def
-        ?.typeName ?? ''
+    const innerDef = defOf(inner)
+    const tn = innerDef?.type ?? ''
     let attr: MarkdocAttr
-    if (tn === 'ZodEnum') {
+    if (tn === 'enum') {
       attr = {
         type: 'String',
         required,
-        matches: [...(inner as { _def: { values: string[] } })._def.values]
+        matches: Object.values(innerDef?.entries ?? {}).map(String)
       }
-    } else if (tn === 'ZodString' && isCollectionRef(inner)) {
+    } else if (tn === 'string' && isCollectionRef(inner)) {
       attr = { type: 'String', ref: 'collection', required }
     } else if (BASE[tn]) {
       attr = { type: BASE[tn], required }
-      if (tn === 'ZodNumber') {
-        const checks =
-          (
-            inner as {
-              _def?: { checks?: Array<{ kind: string; value?: unknown }> }
-            }
-          )._def?.checks ?? []
-        for (const c of checks) {
-          if (typeof c.value !== 'number') continue
-          if (c.kind === 'min') attr.min = c.value
-          else if (c.kind === 'max') attr.max = c.value
-          else if (c.kind === 'multipleOf') attr.step = c.value
+      if (tn === 'number') {
+        // .min/.positive → greater_than, .max/.negative → less_than, .multipleOf → multiple_of.
+        // A later check of the same kind wins, as it did with zod 3's check list.
+        for (const c of innerDef?.checks ?? []) {
+          const cd = c._zod?.def
+          if (typeof cd?.value !== 'number') continue
+          if (cd.check === 'greater_than') attr.min = cd.value
+          else if (cd.check === 'less_than') attr.max = cd.value
+          else if (cd.check === 'multiple_of') attr.step = cd.value
         }
       }
     } else {

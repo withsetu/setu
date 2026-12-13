@@ -138,7 +138,14 @@ export function validateEntryMetadata(
       errors: [{ path: '', message: `Unknown collection "${collection}"` }]
     }
   }
-  const parsed = resolved.schema.safeParse(metadata)
+  // zod 4 words a missing required field as "Invalid input: expected string, received
+  // undefined"; the editor shows these messages to authors, so keep zod 3's plain "Required".
+  const parsed = resolved.schema.safeParse(metadata, {
+    error: (iss) =>
+      iss.code === 'invalid_type' && iss.input === undefined
+        ? 'Required'
+        : undefined
+  })
   if (parsed.success) {
     return { ok: true, value: parsed.data as Record<string, unknown> }
   }

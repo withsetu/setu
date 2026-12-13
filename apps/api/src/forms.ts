@@ -196,12 +196,16 @@ const optionalCapped = (max: number) =>
     .refine((v) => v === undefined || v.length <= max, {
       message: 'too_long'
     })
+    // zod 4 refuses an absent key whose pipe can output `undefined` unless the schema is marked
+    // optional; zod 3 let it through. `.optional()` keeps the old absent-key behaviour.
+    .optional()
 
 /** Same drop-rather-than-refuse rule, with no length bound — for values the whole-body cap is the
  *  right and only bound for (`honeypot`; see the #935 docblock above). */
 const optionalString = z
   .unknown()
   .transform((v): string | undefined => (typeof v === 'string' ? v : undefined))
+  .optional()
 
 /** The SHAPE both routes agree on: a real record, so an array is refused (#932). */
 const fieldsRecord = z.record(z.string(), z.unknown())
@@ -284,6 +288,7 @@ const submitBodySchema = z.object({
       message: 'too_long'
     })
     .transform((v): string | undefined => (v === '' ? undefined : v))
+    .optional()
 })
 
 /** The admin write body. Deliberately NOT carrying the #935 per-value caps — see the note at the
@@ -296,10 +301,13 @@ const adminSubmissionSchema = z.object({
   formId: z.string().min(1),
   formLabel: optionalString,
   fields: adminFieldsSchema,
-  source: z.unknown().transform((v): SubmissionInput['source'] | undefined => {
-    const parsed = sourceMembers.safeParse(v)
-    return parsed.success ? compactSource(parsed.data) : undefined
-  })
+  source: z
+    .unknown()
+    .transform((v): SubmissionInput['source'] | undefined => {
+      const parsed = sourceMembers.safeParse(v)
+      return parsed.success ? compactSource(parsed.data) : undefined
+    })
+    .optional()
 })
 
 /** The two id-list mutations. `z.array(z.string())` is `isStringArray` exactly. */
@@ -355,7 +363,7 @@ const listQuerySchema = z.object({
  */
 async function parseBody<T>(
   c: Context,
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>
+  schema: z.ZodType<T, unknown>
 ): Promise<{ ok: true; data: T } | { ok: false }> {
   let raw: unknown
   try {

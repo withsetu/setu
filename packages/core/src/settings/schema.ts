@@ -137,16 +137,16 @@ const isPlainObject = (v: unknown): v is Rec =>
 
 /** Peel ZodOptional/ZodNullable/ZodDefault wrappers off a field to reach its ZodObject,
  *  so a nested group (`reading.feed`) can be salvaged field-by-field like a top-level one. */
-function innerObject(schema: z.ZodTypeAny): z.ZodObject<z.ZodRawShape> | null {
-  let cur: z.ZodTypeAny = schema
+function innerObject(schema: z.ZodType): z.ZodObject<z.ZodRawShape> | null {
+  let cur: z.ZodType = schema
   for (let i = 0; i < 5; i += 1) {
-    if (cur instanceof z.ZodObject) return cur as z.ZodObject<z.ZodRawShape>
+    if (cur instanceof z.ZodObject) return cur
     if (
       cur instanceof z.ZodOptional ||
       cur instanceof z.ZodNullable ||
       cur instanceof z.ZodDefault
     ) {
-      cur = (cur._def as { innerType: z.ZodTypeAny }).innerType
+      cur = cur.unwrap() as z.ZodType
       continue
     }
     return null
@@ -179,7 +179,7 @@ function salvageGroup(
   const shape = schema.shape
   const out: Rec = {}
   for (const [key, value] of Object.entries(raw)) {
-    const field = shape[key]
+    const field = shape[key] as z.ZodType | undefined
     if (field === undefined) {
       out[key] = value // unknown future key — passthrough
       continue

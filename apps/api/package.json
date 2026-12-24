@@ -19,7 +19,7 @@
     "auth:create-owner": "tsx src/scripts/create-owner.ts"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.4",
+    "@hono/node-server": "2.1.13",
     "@setu/auth": "workspace:*",
     "@setu/captcha-recaptcha": "workspace:*",
     "@setu/captcha-turnstile": "workspace:*",
@@ -41,12 +41,12 @@
     "@setu/git-memory": "workspace:*",
     "@setu/image-testing": "workspace:*",
     "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^22.10.2",
-    "better-sqlite3": "^13.0.3",
+    "@types/node": "^22.20.8",
+    "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
-    "isomorphic-git": "^1.43.2",
-    "tsx": "^4.23.15",
+    "isomorphic-git": "^1.45.14",
+    "tsx": "^4.23.16",
     "typescript": "^5.6.3",
-    "vitest": "^5.0.4"
+    "vitest": "^5.1.2"
   }
 }

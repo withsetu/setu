@@ -32,7 +32,7 @@
     "@qudito/git-local": "workspace:*",
     "@qudito/image-sharp": "workspace:*",
     "@qudito/storage-local": "workspace:*",
-    "hono": "4.13.13",
+    "hono": "5.0.5",
     "zod": "^4.6.6"
   },
   "devDependencies": {

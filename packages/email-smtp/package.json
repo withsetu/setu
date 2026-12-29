@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@qudito/core": "workspace:*",
-    "nodemailer": "^10.0.16"
+    "nodemailer": "^10.1.4"
   },
   "devDependencies": {
     "@qudito/email-testing": "workspace:*",

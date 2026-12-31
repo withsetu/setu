@@ -26,6 +26,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton
 } from '@/components/ui/sidebar'
+import { QuditoMark } from '@/components/QuditoMark'
 import type { Action } from '@qudito/core'
 import { DeployControl } from '../deploy/DeployControl'
 import { useCollections } from '@/data/collections-store'
@@ -148,23 +149,7 @@ export function AppSidebar() {
             aria-hidden
             className="flex size-7 shrink-0 items-center justify-center"
           >
-            <svg viewBox="0 0 32 32" width={28} height={28} fill="none">
-              <rect
-                x="1"
-                y="1"
-                width="30"
-                height="30"
-                rx="9"
-                fill="var(--primary)"
-              />
-              <path
-                d="M21.5 11.5c-1-1.4-2.8-2.2-4.9-2.2-3 0-5 1.5-5 3.8 0 2 1.4 3 4.3 3.6l1.6.4c1.5.3 2.1.8 2.1 1.6 0 1-1 1.7-2.6 1.7-1.6 0-2.8-.7-3.4-1.9"
-                stroke="var(--primary-foreground)"
-                strokeWidth="2.1"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+            <QuditoMark size={28} />
           </span>
           <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
             <span className="text-sm font-semibold">Qudito</span>

@@ -34,6 +34,13 @@ const wrap = (actor?: { id: string; role: 'admin' | 'author' }) =>
   )
 
 describe('AppSidebar', () => {
+  it('shows the Qudito app icon beside the name', () => {
+    const { container } = wrap()
+    expect(
+      container.querySelector('[data-slot="qudito-mark"]')
+    ).toBeInTheDocument()
+  })
+
   it('renders the nav with correct routes', () => {
     wrap()
     expect(screen.getByRole('link', { name: /Dashboard/ })).toHaveAttribute(

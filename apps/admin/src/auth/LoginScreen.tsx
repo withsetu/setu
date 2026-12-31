@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { QuditoMark } from '@/components/QuditoMark'
 import { useCapabilities } from '../lib/useCapabilities'
 import { authClient } from './auth-client'
 import type { AuthClientError } from './auth-client'
@@ -81,16 +82,7 @@ function Wordmark() {
       aria-hidden
       className="mx-auto mb-2 flex size-10 items-center justify-center"
     >
-      <svg viewBox="0 0 32 32" width={36} height={36} fill="none">
-        <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--primary)" />
-        <path
-          d="M21.5 11.5c-1-1.4-2.8-2.2-4.9-2.2-3 0-5 1.5-5 3.8 0 2 1.4 3 4.3 3.6l1.6.4c1.5.3 2.1.8 2.1 1.6 0 1-1 1.7-2.6 1.7-1.6 0-2.8-.7-3.4-1.9"
-          stroke="var(--primary-foreground)"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <QuditoMark size={36} />
     </span>
   )
 }

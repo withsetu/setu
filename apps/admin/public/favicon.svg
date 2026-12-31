@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2.25 2.25 58 58">
+  <style>
+    .q { fill: #2b1a14 }
+    .piece { fill: #ff5a1f }
+    @media (prefers-color-scheme: dark) {
+      .q { fill: #fbf3ee }
+      .piece { fill: #ff6b35 }
+    }
+  </style>
+  <path class="q" d="M21 4H35C44.39 4 52 11.61 52 21V31.5H40.5V23C40.5 18.86 37.14 15.5 33 15.5H23C18.86 15.5 15.5 18.86 15.5 23V33C15.5 37.14 18.86 40.5 23 40.5H31.5V52H21C11.61 52 4 44.39 4 35V21C4 11.61 11.61 4 21 4Z"/>
+  <path class="piece" d="M35.5 35.5H58.5C58.5 48.2 48.2 58.5 35.5 58.5V35.5Z"/>
+</svg>
